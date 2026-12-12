@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #f5efe2;
+  --ink: #17201c;
+  --builder: #151c19;
+  --pistachio: #c5d59d;
+  --font-sans: "Inter", Arial, sans-serif;
+  --font-display: "Archivo Black", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+}
+
+html {
+  background-color: var(--builder);
+  color: var(--cream);
+  font-family: var(--font-sans);
+  scroll-behavior: auto;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  overflow-x: clip;
+  background-color: var(--builder);
+  font-family: var(--font-sans);
+}
+
+/* Retain visible focus with a 3px current-color outline and 4px offset */
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 900;
+}
+
+.font-mono-brisk {
+  font-family: var(--font-mono);
+}
+
+.brisk-wordmark {
+  font-family: var(--font-sans);
+  font-weight: 860;
+  font-style: italic;
+  letter-spacing: -0.055em;
+  line-height: 0.9;
+}
+
+/* Halo expanding rings: 16s linear cycle, scale 0.08 -> 1.55 */
+@keyframes halo-expand {
+  0% {
+    transform: translate(-50%, -50%) rotate(var(--halo-rot, 0deg)) scale(0.08);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.24;
+  }
+  65% {
+    opacity: 0.18;
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(var(--halo-rot, 0deg)) scale(1.55);
+    opacity: 0;
+  }
+}
+
+.halo-ring {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: max(145vw, 150svh);
+  height: max(145vw, 150svh);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  pointer-events: none;
+  animation: halo-expand 16s linear infinite;
+  animation-delay: var(--halo-delay, 0s);
+}
+
+.halo-paused .halo-ring {
+  animation-play-state: paused;
+}
+
+.halo-static-ring {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: max(145vw, 150svh);
+  height: max(145vw, 150svh);
+  transform: translate(-50%, -50%) scale(0.86);
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+/* Small independent 6-second drift: 3px across, 6px up, 3deg */
+@keyframes ingredient-drift {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(3px, -6px, 0) rotate(3deg);
+  }
+}
+
+.floating-ingredient-drift {
+  animation: ingredient-drift 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Opening hero flavor name & chapter heading fade-rise */
+@keyframes hero-name-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.22em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-name {
+  animation: hero-name-in 450ms cubic-bezier(0.22, 0.75, 0.2, 1) both;
+}
+
+.animate-chapter-title {
+  animation: hero-name-in 350ms cubic-bezier(0.22, 0.75, 0.2, 1) both;
+}
+
+/* Shop card rise-in */
+.shop-card-reveal {
+  transition: opacity 550ms cubic-bezier(0.22, 0.75, 0.2, 1),
+    transform 550ms cubic-bezier(0.22, 0.75, 0.2, 1);
+}
+
+/* Native modal dialog backdrop & surface */
+dialog.brisk-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  width: min(440px, 92vw);
+  max-height: 88svh;
+  overflow: auto;
+  background-color: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 28px 80px rgba(8, 13, 11, 0.42);
+}
+
+dialog.brisk-dialog::backdrop {
+  background: rgba(12, 18, 15, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halo-ring {
+    display: none;
+  }
+  .halo-static-ring {
+    display: block;
+  }
+  .floating-ingredient-drift {
+    animation: none;
+  }
+  .animate-hero-name,
+  .animate-chapter-title {
+    animation: none;
+  }
+  .shop-card-reveal {
+    transition: none;
+  }
+}
+
