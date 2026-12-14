@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   CHAPTERS,
   FLOATING_INGREDIENTS,
@@ -12,6 +12,9 @@ import {
   smoothstep,
 } from "@/lib/flavors";
 import { ArrowLeftIcon, ArrowRightIcon, ChapterIcon } from "./Icons";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 interface SharedStageProps {
   activeFlavorIndex: number;
@@ -61,6 +64,7 @@ export function SharedStage({
   onStageHandOffChange,
 }: SharedStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const stageInnerRef = useRef<HTMLDivElement | null>(null);
   const slotRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const barBoxRef = useRef<HTMLDivElement | null>(null);
   const barInnerRef = useRef<HTMLDivElement | null>(null);
@@ -165,8 +169,10 @@ export function SharedStage({
       const stage = stageRef.current;
       if (!stage) return false;
 
-      const W = stage.clientWidth || window.innerWidth;
-      const H = stage.clientHeight || window.innerHeight;
+      const inner = stageInnerRef.current;
+      const stageRect = inner ? inner.getBoundingClientRect() : stage.getBoundingClientRect();
+      const W = inner?.clientWidth || stage.clientWidth || window.innerWidth;
+      const H = inner?.clientHeight || stage.clientHeight || window.innerHeight;
       const isCompact = W <= 640;
 
       // 1. Advance visualSlot exponentially with 118ms time constant
@@ -228,6 +234,7 @@ export function SharedStage({
         if (!el) continue;
 
         const isCenterItem = i === centerSlotIndex;
+        el.dataset.positioned = "1";
         // Hide the center slot from the static carousel once travel begins, since barBoxRef carries the shared bar
         if (isCenterItem && travel > 0.002) {
           el.style.opacity = "0";
@@ -320,8 +327,8 @@ export function SharedStage({
 
           // Second stage: Unwrapped -> Shop card destination
           if (handoff > 0 && imgRect) {
-            const destX = imgRect.left + imgRect.width * 0.5;
-            const destY = imgRect.top + imgRect.height * 0.5;
+            const destX = imgRect.left - stageRect.left + imgRect.width * 0.5;
+            const destY = imgRect.top - stageRect.top + imgRect.height * 0.5;
             const destH = imgRect.height;
 
             curX = curX + (destX - curX) * tHandoff;
@@ -497,6 +504,11 @@ export function SharedStage({
     rafIdRef.current = requestAnimationFrame(step);
   }, [drawFrame]);
 
+  // Position stage synchronously on client mount before paint to prevent SSR flash
+  useIsomorphicLayoutEffect(() => {
+    drawFrame(performance.now());
+  }, [drawFrame]);
+
   // Redraw on state changes, scroll, resize, and fonts load
   useEffect(() => {
     scheduleDraw();
@@ -510,6 +522,7 @@ export function SharedStage({
 
     const ro = stageRef.current ? new ResizeObserver(() => scheduleDraw()) : null;
     if (ro && stageRef.current) ro.observe(stageRef.current);
+    if (ro && stageInnerRef.current) ro.observe(stageInnerRef.current);
 
     const onVisibility = () => {
       const hidden = document.hidden;
@@ -630,6 +643,8 @@ export function SharedStage({
         />
       </div>
 
+      {/* Centered max-width 1220px container for foreground Plane A elements */}
+      <div className="relative w-full h-full max-w-[1220px] mx-auto">
       {/* Layer 2: Static floating ingredients above backdrop */}
       <div
         ref={floatingGroupRef}
@@ -670,7 +685,7 @@ export function SharedStage({
           aria-hidden="true"
           className="font-display absolute left-[57%] top-[50%] -translate-x-1/2 -translate-y-1/2 leading-none tracking-[-0.04em] text-transparent select-none"
           style={{
-            fontSize: "min(26vw, 53svh)",
+            fontSize: "min(26vw, 317px, 53svh)",
             WebkitTextStroke: "1.6px rgba(245, 239, 226, 0.34)",
           }}
         >
@@ -680,7 +695,7 @@ export function SharedStage({
         {/* Chapter heading: left 7.5% top 33% on desktop; lower-left on compact */}
         <div
           key={currentChapter.number}
-          className="animate-chapter-title absolute left-[18px] bottom-[15%] sm:bottom-auto sm:left-[7.5%] sm:top-[33%] text-[#F5EFE2] font-display uppercase leading-[0.94] tracking-[-0.04em] text-[8.8vw] sm:text-[min(5.55vw,10svh)]"
+          className="animate-chapter-title absolute left-[18px] bottom-[15%] sm:bottom-auto sm:left-[7.5%] sm:top-[33%] text-[#F5EFE2] font-display uppercase leading-[0.94] tracking-[-0.04em] text-[8.8vw] sm:text-[min(5.55vw,68px,10svh)]"
         >
           <div>{currentChapter.line1}</div>
           <div>{currentChapter.line2}</div>
@@ -688,7 +703,7 @@ export function SharedStage({
 
         {/* Right-side stacked circular outline icon buttons + protein label */}
         <div
-          className={`absolute right-[16px] sm:right-[4.2vw] top-1/2 -translate-y-1/2 flex flex-col items-center gap-2.5 sm:gap-3 ${
+          className={`absolute right-[16px] sm:right-[min(4.2vw,51px)] top-1/2 -translate-y-1/2 flex flex-col items-center gap-2.5 sm:gap-3 ${
             heroInteractionMode === "unwrapped" ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
@@ -727,7 +742,7 @@ export function SharedStage({
         className="absolute inset-0 z-20 pointer-events-none"
       >
         {/* Large uppercase flavor name near bottom center */}
-        <div className="absolute left-1/2 -translate-x-1/2 bottom-[16%] sm:bottom-[9.8%] w-[92vw] text-center pointer-events-none">
+        <div className="absolute left-1/2 -translate-x-1/2 bottom-[16%] sm:bottom-[9.8%] w-[min(92vw,1122px)] text-center pointer-events-none">
           <h1
             key={activeFlavor.id}
             className="animate-hero-name font-display uppercase text-[#F5EFE2] leading-[1] tracking-[-0.045em] whitespace-nowrap"
@@ -737,7 +752,7 @@ export function SharedStage({
                 : "min(9.4vw, 11svh)",
             }}
           >
-            <span className="hidden sm:inline" style={{ fontSize: activeFlavor.isLongName ? "min(5.1vw, 9svh)" : "min(6vw, 11svh)" }}>
+            <span className="hidden sm:inline" style={{ fontSize: activeFlavor.isLongName ? "min(5.1vw, 62px, 9svh)" : "min(6vw, 73px, 11svh)" }}>
               {activeFlavor.name}
             </span>
             <span className="sm:hidden">
@@ -751,7 +766,7 @@ export function SharedStage({
           aria-hidden="true"
           className="font-display absolute right-[6.5%] bottom-[6.4%] leading-none tracking-[-0.04em] text-transparent select-none"
           style={{
-            fontSize: "min(12vw, 22svh)",
+            fontSize: "min(12vw, 146px, 22svh)",
             WebkitTextStroke: "1.3px #F5EFE2",
           }}
         >
@@ -759,9 +774,11 @@ export function SharedStage({
         </div>
       </div>
       </div>
+      </div>
 
       {/* Plane B (z-20): Foreground sticky products, hero controls, and traveling ingredients above Shop z-10 */}
       <div className="sticky top-0 h-[100svh] mb-[-100svh] w-full overflow-hidden select-none z-20 pointer-events-none">
+      <div ref={stageInnerRef} className="relative w-full h-full max-w-[1220px] mx-auto">
       {/* Layer 3b: 15-slot Opening Carousel (hero touch & keyboard surface) */}
       <div
         role="region"
@@ -797,7 +814,9 @@ export function SharedStage({
                   onSelectSlotOffset(Math.round(signedOffset));
                 }
               }}
-              className="absolute top-0 left-0 cursor-pointer flex items-center justify-center rounded-[18px]"
+              className={`carousel-slot ${
+                slotIdx === 0 ? "carousel-slot-center-init " : ""
+              }absolute top-0 left-0 cursor-pointer flex items-center justify-center rounded-[18px]`}
               style={{
                 willChange: "transform, opacity",
               }}
@@ -928,7 +947,7 @@ export function SharedStage({
           type="button"
           onClick={() => onSelectSlotOffset(-1)}
           aria-label="Previous flavor"
-          style={{ width: "clamp(40px, 3.2vw, 53px)", height: "clamp(40px, 3.2vw, 53px)" }}
+          style={{ width: "clamp(40px, 3.2vw, 42px)", height: "clamp(40px, 3.2vw, 42px)" }}
           className="rounded-full border border-[#F5EFE2]/80 text-[#F5EFE2] flex items-center justify-center transition-transform active:scale-95 hover:bg-[#F5EFE2]/12 cursor-pointer"
         >
           <ArrowLeftIcon className="w-[18px] h-[18px]" />
@@ -937,11 +956,12 @@ export function SharedStage({
           type="button"
           onClick={() => onSelectSlotOffset(1)}
           aria-label="Next flavor"
-          style={{ width: "clamp(40px, 3.2vw, 53px)", height: "clamp(40px, 3.2vw, 53px)" }}
+          style={{ width: "clamp(40px, 3.2vw, 42px)", height: "clamp(40px, 3.2vw, 42px)" }}
           className="rounded-full bg-[#F5EFE2] text-[#17201C] flex items-center justify-center transition-transform active:scale-95 hover:bg-white cursor-pointer shadow-sm"
         >
           <ArrowRightIcon className="w-[18px] h-[18px]" />
         </button>
+      </div>
       </div>
       </div>
     </>

@@ -98,9 +98,9 @@ export function PackBuilderSection({
       id="mix-a-pack"
       ref={sectionRef}
       aria-label="Mix a pack"
-      className="relative z-30 w-full bg-[#151C19] text-[#F5EFE2] pt-[115px] pb-[80px] sm:py-[104px] px-[16px] sm:px-[4.5vw]"
+      className="relative z-30 w-full bg-[#151C19] text-[#F5EFE2] pt-[115px] pb-[80px] sm:py-[104px] px-[16px] sm:px-[min(4.5vw,55px)]"
     >
-      <div className="max-w-[1360px] mx-auto grid grid-cols-1 md:grid-cols-[1.05fr_0.95fr] gap-10 md:gap-12 items-center">
+      <div className="max-w-[1220px] mx-auto grid grid-cols-1 md:grid-cols-[1.05fr_0.95fr] gap-10 md:gap-12 items-center">
         {/* Left: Builder controls */}
         <div className="flex flex-col">
           <h2 className="font-display uppercase tracking-[-0.04em] leading-[0.96] text-[10.8vw] sm:text-[52px] lg:text-[62px]">

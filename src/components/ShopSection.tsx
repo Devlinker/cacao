@@ -57,10 +57,11 @@ export function ShopSection({
       id="shop"
       ref={sectionRef}
       aria-label="Shop"
-      className="relative z-10 w-full bg-[#F5EFE2] text-[#17201C] pt-[115px] sm:pt-[140px] pb-[84px] sm:pb-[120px] px-[16px] sm:px-[3.4vw]"
+      className="relative z-10 w-full bg-[#F5EFE2] text-[#17201C] pt-[115px] sm:pt-[140px] pb-[84px] sm:pb-[120px] px-[16px] sm:px-[min(3.4vw,42px)]"
     >
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 sm:mb-[4.2vw]">
-        <h2 className="font-display uppercase tracking-[-0.04em] leading-[0.93] text-[12.5vw] sm:text-[6.5vw]">
+      <div className="max-w-[1220px] mx-auto">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 sm:mb-[min(4.2vw,51px)]">
+        <h2 className="font-display uppercase tracking-[-0.04em] leading-[0.93] text-[12.5vw] sm:text-[min(6.5vw,79px)]">
           <span className="block">Pick</span>
           <span className="block">your bar</span>
         </h2>
@@ -73,7 +74,7 @@ export function ShopSection({
 
       <div
         ref={gridRef}
-        className="grid grid-cols-2 gap-[12px] sm:grid-cols-5 sm:gap-[1.2vw]"
+        className="grid grid-cols-2 gap-[12px] sm:grid-cols-5 sm:gap-[min(1.2vw,15px)]"
       >
         {FLAVORS.map((flavor, idx) => {
           const isActiveLanding = idx === activeFlavorIndex;
@@ -85,7 +86,7 @@ export function ShopSection({
             <article
               key={flavor.id}
               data-flavor-card={flavor.id}
-              className="shop-card-reveal relative rounded-[18px] sm:rounded-[20px] p-4 sm:p-[1.25vw] flex flex-col justify-between min-h-[240px] sm:min-h-[25vw]"
+              className="shop-card-reveal relative rounded-[18px] sm:rounded-[20px] p-4 sm:p-[min(1.25vw,16px)] flex flex-col justify-between min-h-[240px] sm:min-h-[min(25vw,305px)]"
               style={{
                 backgroundColor: flavor.tileTone,
                 opacity: showRevealed ? 1 : 0,
@@ -94,13 +95,13 @@ export function ShopSection({
                   isActiveLanding || reducedMotion ? "0ms" : `${staggerIdx * 80}ms`,
               }}
             >
-              <h3 className="font-display uppercase text-center text-[#17201C] text-[15px] sm:text-[1.18vw] leading-[1.04] tracking-[-0.03em] pt-1">
+              <h3 className="font-display uppercase text-center text-[#17201C] text-[15px] sm:text-[min(1.18vw,15px)] leading-[1.04] tracking-[-0.03em] pt-1">
                 {flavor.name}
               </h3>
 
               <div className="my-3 sm:my-4 flex items-center justify-center">
                 {failedImages[flavor.id] ? (
-                  <div className="h-[34vw] sm:h-[17vw] w-full flex flex-col items-center justify-center rounded-xl border border-[#17201C]/20 p-3 text-center">
+                  <div className="h-[34vw] sm:h-[min(17vw,207px)] w-full flex flex-col items-center justify-center rounded-xl border border-[#17201C]/20 p-3 text-center">
                     <span className="font-display uppercase text-sm text-[#17201C]">
                       {flavor.name}
                     </span>
@@ -119,7 +120,7 @@ export function ShopSection({
                     onError={() =>
                       setFailedImages((prev) => ({ ...prev, [flavor.id]: true }))
                     }
-                    className="h-[34vw] sm:h-[17vw] w-auto max-w-full object-contain select-none"
+                    className="h-[34vw] sm:h-[min(17vw,207px)] w-auto max-w-full object-contain select-none"
                     style={{
                       opacity: shouldHideImg ? 0 : 1,
                     }}
@@ -143,6 +144,7 @@ export function ShopSection({
             </article>
           );
         })}
+      </div>
       </div>
     </section>
   );

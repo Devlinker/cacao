@@ -86,10 +86,10 @@ export function Header({
 
   return (
     <header
-      className="fixed z-40 pointer-events-none top-[14px] left-[16px] right-[16px] sm:top-[3.3svh] sm:left-[2.9vw] sm:right-[2.55vw] transition-colors duration-300"
+      className="fixed z-40 pointer-events-none top-[14px] left-0 right-0 sm:top-[3.3svh] px-[16px] sm:px-[min(2.9vw,35px)] transition-colors duration-300"
       style={{ color: inkColor }}
     >
-      <div className="relative flex items-center justify-between gap-2 md:gap-3">
+      <div className="max-w-[1220px] mx-auto relative flex items-center justify-between gap-2 md:gap-3">
         {/* Left: Brisk home mark */}
         <button
           type="button"
@@ -141,7 +141,9 @@ export function Header({
                 type="button"
                 aria-current={isSelected ? "location" : undefined}
                 onClick={() => onNavigate(item.id)}
-                className="relative z-10 h-full px-3 sm:px-3.5 rounded-full text-[12px] sm:text-[13px] font-semibold tracking-[-0.01em] transition-colors duration-200 cursor-pointer flex items-center justify-center"
+                className={`relative z-10 h-full px-3 sm:px-3.5 rounded-full text-[12px] sm:text-[13px] font-semibold tracking-[-0.01em] transition-colors duration-200 cursor-pointer flex items-center justify-center ${
+                  !pill.ready && isSelected ? "bg-white shadow-[0_1px_6px_rgba(0,0,0,0.12)]" : ""
+                }`}
                 style={{
                   color: isSelected ? "#17201C" : inkColor,
                 }}
