@@ -630,7 +630,7 @@ export function SharedStage({
           />
           <div
             className="absolute inset-0 transition-colors duration-[550ms] ease-out"
-            style={{ backgroundColor: activeFlavor.baseTone, opacity: 0.38 }}
+            style={{ backgroundColor: activeFlavor.baseTone, opacity: 0.05 }}
           />
         </div>
 

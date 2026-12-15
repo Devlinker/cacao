@@ -56,10 +56,10 @@ body {
     opacity: 0;
   }
   18% {
-    opacity: 0.24;
+    opacity: 0.42;
   }
   65% {
-    opacity: 0.18;
+    opacity: 0.32;
   }
   100% {
     transform: translate(-50%, -50%) rotate(var(--halo-rot, 0deg)) scale(1.55);
@@ -92,7 +92,7 @@ body {
   width: max(145vw, 150svh);
   height: max(145vw, 150svh);
   transform: translate(-50%, -50%) scale(0.86);
-  opacity: 0.16;
+  opacity: 0.28;
   pointer-events: none;
 }
 
